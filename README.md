@@ -2,27 +2,29 @@
 
 An attempt at porting [Autorun](https://github.com/autorunhq/autorun) to Nintendo Switch 2.
 
-This repository contains the V2 port at platform 09C. It is an experimental Windows compatibility runtime, not a working Windows game launcher yet.
+The goal is to bring Autorun's Windows compatibility layer to the Switch 2 as a standalone homebrew application, without requiring an NSP forwarder. The project is still experimental and is not ready for playing Windows games.
 
 ## What works so far
 
-- Single NRO build and native launcher on Switch 2; separate SD directory and resumable FTP transfer.
-- Stock kaiHEN protocol 13 status query and six-core permission mask.
-- Native JIT allocation, code publication, execution, republication and cleanup tests.
-- Native Wine host metadata allocation, aligned data allocation (208 MiB tested), view bookkeeping, and real host VM initialization.
-- Bounded guest storage with independent guest addresses, checked copies, permissions, overlap rejection and zeroed reuse.
-- Diagnostic Wine NT memory APIs: reserve, commit, query, protect, read/write, decommit and release.
-- Box64 interpreter mediated instruction fetch across independently backed guest pages, including rejection of an inaccessible immediate before register modification.
+- The native launcher builds and runs on the Switch 2.
+- The runtime can detect the available CPU cores and query the console's memory.
+- Native JIT code allocation, execution and cleanup have been tested successfully.
+- Wine's host-side memory initialization and bookkeeping work in hardware tests, including simultaneous allocations totaling 208 MiB.
+- Basic guest memory allocation, reading, writing, protection checks and release work in a limited diagnostic environment.
+- The Box64 interpreter can fetch and decode test instructions across separate guest memory pages and reject inaccessible instruction data.
+- The build produces a single NRO launcher alongside its required runtime files, with an included incremental FTP transfer tool.
 
-These milestones passed on hardware through 09C. They do not mean Windows programs can run yet.
+## What doesn't work yet
+
+Windows applications and games cannot currently be launched successfully with this version. The guest memory implementation is still limited to diagnostic tests and is not ready for general Windows execution.
 
 ## What's left
 
-- 09D: mediate Box64 data operands and stack access, including invalid writes.
-- Extend guest VM support beyond the bounded diagnostic backend and integrate Wine and CPU translators.
-- Complete PE loading and execution, thread and exception handling, and general Windows application compatibility.
-- Validate FEX and Box64 execution, graphics (OunceVK/DXVK), audio, input and performance with actual Windows programs.
-- Investigate the cleanup stall seen after the 09C diagnostic.
+- Complete guest memory support and connect it to Wine and the CPU translators, including Box64 memory operands and stack access.
+- Get a basic Windows executable running before moving on to more complex applications and games.
+- Finish and validate thread handling, exceptions and general Windows compatibility.
+- Test graphics through OunceVK and DXVK, audio, input and performance in actual Windows applications.
+- Investigate an occasional stall when returning to the launcher after diagnostic tests.
 
 ## Building
 
